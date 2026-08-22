@@ -1,0 +1,28 @@
+name: Release Windows executable
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: python -m pytest -q
+        env:
+          SDL_VIDEODRIVER: dummy
+      - run: pyinstaller --onefile --windowed --name python-snake-game src/snake_game/app.py
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/python-snake-game.exe
+          generate_release_notes: true
